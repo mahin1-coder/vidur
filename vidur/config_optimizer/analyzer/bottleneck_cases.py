@@ -94,18 +94,17 @@ class TFFTViolationLowMaxBatchSizeCase(TTFTViolationCase):
 class TFFTViolationLowMemoryCase(TTFTViolationCase):
     def is_match(self):
         super_is_match = super().is_match()
-        # check if memory usage is high
+        # Memory usage is a percentage, while batch sizes are request counts.
         memory_usage = self.config_row["memory_usage_mean"]
         mean_memory_usage = np.mean(memory_usage)
-        # and batch size is lower than limit
         batch_size_cdf = str_to_list(self.config_row["batch_size_cdf"])
-
         batch_size_obs = np.percentile(batch_size_cdf, LOW_MEMORY_BATCH_SIZE_PERCENTILE)
+        max_batch_size = self.config_row["Batch Size"]
 
         return (
             super_is_match
-            and mean_memory_usage > LOW_MEMORY_MEMORY_THRESHOLD
-            and batch_size_obs < LOW_MEMORY_BATCH_SIZE_THRESHOLD
+            and mean_memory_usage > LOW_MEMORY_MEMORY_THRESHOLD * 100
+            and batch_size_obs < LOW_MEMORY_BATCH_SIZE_THRESHOLD * max_batch_size
         )
 
     def get_message(self):
